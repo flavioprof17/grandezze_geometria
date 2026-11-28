@@ -1,0 +1,986 @@
+<title>Palestra delle misure</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: una colonna stretta come un quaderno; righe sottili tra le parti, nessuna scheda decorata.
+   Un colore per ogni grandezza: lunghezza, massa, capacità, tempo. */
+:root{
+  --bg:#f7f7f6; --paper:#ffffff; --ink:#1a1b1e; --muted:#5a5d65; --line:#d5d7db; --soft:#ecedef;
+  --btn:#1a1b1e; --btn-ink:#ffffff;
+  --ok:#1b6b40; --ok-bg:#e4f1e8; --no:#a2301c; --no-bg:#f8e8e4; --mark:#ffeba6; --mark-ink:#1a1b1e;
+  --lun:#2356a3; --mas:#93550a; --cap:#0f7068; --tem:#8a3660;
+  --f:"Atkinson Hyperlegible", Verdana, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161a; --paper:#1d1f23; --ink:#eceef1; --muted:#a2a6ae; --line:#363940; --soft:#26282d;
+    --btn:#eceef1; --btn-ink:#15161a;
+    --ok:#73c79a; --ok-bg:#15301f; --no:#f19480; --no-bg:#3b1d17; --mark:#5a4b17; --mark-ink:#fff6d6;
+    --lun:#8db2f2; --mas:#e3a957; --cap:#5fcabe; --tem:#da93b8;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161a; --paper:#1d1f23; --ink:#eceef1; --muted:#a2a6ae; --line:#363940; --soft:#26282d;
+  --btn:#eceef1; --btn-ink:#15161a;
+  --ok:#73c79a; --ok-bg:#15301f; --no:#f19480; --no-bg:#3b1d17; --mark:#5a4b17; --mark-ink:#fff6d6;
+  --lun:#8db2f2; --mas:#e3a957; --cap:#5fcabe; --tem:#da93b8;
+  color-scheme:dark;
+}
+html{font-size:18px}
+html.big{font-size:21px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:1rem;line-height:1.5;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:16px 64px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.75rem}
+h2{font-size:1.25rem;margin-bottom:.6rem}
+h3{font-size:1.05rem;margin-bottom:.5rem}
+p{margin:0 0 .6rem}
+b{font-weight:700}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lun);outline-offset:2px}
+.k-lun{--k:var(--lun)} .k-mas{--k:var(--mas)} .k-cap{--k:var(--cap)} .k-tem{--k:var(--tem)}
+.u{font-weight:700;white-space:nowrap}
+.u-lun{color:var(--lun)} .u-mas{color:var(--mas)} .u-cap{color:var(--cap)} .u-tem{color:var(--tem)} .u-x{font-weight:400}
+
+/* barra in alto */
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;min-height:44px}
+.tools .kick{margin:0}
+.kick{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tbtn{border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:.35rem .7rem;min-height:40px;cursor:pointer;font-weight:700}
+.back{border:0;background:none;padding:.4rem 0;font-weight:700;cursor:pointer;min-height:44px}
+
+/* home */
+.mast{margin-bottom:1.25rem}
+.mast h1{font-size:2rem;margin-bottom:.5rem}
+.lead{color:var(--muted);max-width:34em}
+.mods{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.mod{display:grid;grid-template-columns:2.1rem minmax(0,1fr) auto;gap:.8rem;align-items:center;width:100%;text-align:left;padding:.9rem .25rem;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.mod:hover{background:var(--soft)}
+.mn{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.mtt{display:block;font-weight:700;font-size:1.05rem}
+.ms{display:block;color:var(--muted);font-size:.88rem;line-height:1.35;margin-top:.15rem}
+.sw{display:inline-block;width:.55rem;height:.55rem;border-radius:1px;background:var(--k);margin-right:.3rem;vertical-align:.05rem}
+.mp{display:flex;gap:4px}
+.mp i,.dots i{display:block;width:.62rem;height:.62rem;border:1.5px solid var(--muted);border-radius:2px}
+.mp i.on,.dots i.on{background:var(--ok);border-color:var(--ok)}
+.dots i.cur{background:var(--ink);border-color:var(--ink)}
+.foot{margin-top:1.1rem;color:var(--muted);font-size:.92rem}
+.day{margin-top:1.4rem}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:.3rem}
+.dayhead h2{font-size:1.2rem;margin:0}
+.dayinfo{color:var(--muted);font-size:.88rem;text-align:right}
+.okmark{color:var(--ok)}
+.mod.isdone .mn{color:var(--ok)}
+.plan{margin-top:1.4rem;padding:1rem 1.1rem;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.plan h2{font-size:1.05rem}
+.plan ol{margin:0;padding-left:1.2rem}
+.plan li{margin:.2rem 0}
+
+/* modulo */
+.mhead{margin-bottom:1rem}
+.mhead h1{margin-top:.2rem}
+.phases{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;margin-bottom:.5rem}
+.ph{border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:.45rem .25rem;font-size:.82rem;font-weight:700;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;line-height:1.15;text-align:center}
+.ph .pn{font-size:.95rem}
+.ph.cur{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.ph.done:not(.cur) .pn{color:var(--ok)}
+.blk{padding-block:1.2rem;border-top:1px solid var(--line)}
+.phase>.blk:first-child{border-top:0;padding-top:.6rem}
+.blk ul,.blk ol{padding-left:1.25rem;margin:.2rem 0 .6rem}
+.blk li{margin:.25rem 0}
+.def{font-size:1.2rem;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:6px;background:var(--paper)}
+.tip{color:var(--muted);font-size:.92rem}
+.warn{color:var(--no);font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:6px;margin:.4rem 0 .8rem}
+.facts div{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.5rem .7rem;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.conv{border-collapse:collapse;font-size:1.1rem;margin:.3rem 0 .6rem}
+.conv td{padding:.3rem 1.2rem .3rem 0;border-bottom:1px solid var(--line)}
+.conv td:last-child{font-weight:700}
+.ops{border-collapse:collapse;width:100%;font-size:.95rem}
+.ops td{padding:.5rem .4rem;border-top:1px solid var(--line);vertical-align:top}
+.ops td:first-child{font-size:1.4rem;font-weight:700;width:2.2rem;text-align:center}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
+.actions.end{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.btn{font-weight:700;padding:.65rem 1.1rem;min-height:48px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0 .8rem}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:.4rem .85rem;min-height:42px;cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--k,var(--ink));box-shadow:inset 0 0 0 1.5px var(--k,var(--ink))}
+.chip[class*="k-"].on{color:var(--k)}
+
+.say{border:0;background:none;padding:.3rem;margin-left:.15rem;cursor:pointer;color:var(--muted);vertical-align:middle;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:none}
+.say:hover{background:var(--soft);color:var(--ink)}
+.say svg{width:22px;height:22px}
+.nosay .say{display:none}
+.qrow{display:flex;align-items:flex-start;gap:.3rem}
+.qrow .q{flex:1;min-width:0}
+
+/* tabella delle equivalenze */
+.tab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1.5px solid var(--k);border-radius:6px;overflow:hidden;background:var(--paper);margin:.5rem 0}
+.tab .th{border:0;border-right:1px solid var(--line);background:none;color:var(--k);font-weight:700;font-size:.92rem;padding:.55rem 0;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
+.tab button.th{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.tab .th:nth-child(7n){border-right:0}
+.tab .th.base{background:var(--soft)}
+.tab .th.sel{background:var(--k);color:var(--paper);text-decoration:none}
+.tab .tv{font-size:.72rem;color:var(--muted);text-align:center;border-right:1px solid var(--line);padding:0 0 .2rem;font-weight:700}
+.tab .tv:nth-child(7n){border-right:0}
+.tab .td{position:relative;border-top:1px solid var(--line);border-right:1px solid var(--line);height:2.6rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tab .td:nth-child(7n){border-right:0}
+.tab .td.unit{box-shadow:inset 0 -4px 0 var(--k)}
+.tab .td.added{background:var(--mark);color:var(--mark-ink)}
+.tab .td.dim{color:var(--muted);opacity:.45}
+.tab .td.comma::after{content:",";position:absolute;right:-.2rem;bottom:.05rem;font-size:1.7rem;line-height:1;color:var(--k);z-index:1}
+.tab.mini .th{font-size:.8rem;min-height:36px;padding:.3rem 0}
+.eqin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:.3rem 0 .5rem}
+.eqin label{font-weight:700}
+select{font:inherit;font-size:1.15rem;padding:.35rem .5rem;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:48px}
+.res{font-size:1.35rem;font-variant-numeric:tabular-nums;margin:.4rem 0}
+
+/* barra quanto manca */
+.barw{margin:.6rem 0}
+.bar{position:relative;height:46px;border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(to right,transparent 0 calc(10% - 1px),var(--line) calc(10% - 1px) 10%);overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--k);transition:width .5s ease}
+.barlab{display:flex;justify-content:space-between;gap:10px;margin-top:.35rem;font-size:.95rem;flex-wrap:wrap}
+.calc{font-size:1.2rem;font-variant-numeric:tabular-nums;margin:.2rem 0}
+
+/* segmento e unità */
+.segw{margin:.8rem 0}
+.segrow{display:flex;align-items:center;gap:.5rem;font-weight:700}
+.seg{flex:1;min-width:0}
+.segline{height:6px;background:var(--ink);border-radius:2px}
+.segticks{height:16px;margin-top:3px;border-right:var(--tw,2px) solid var(--k);background-image:linear-gradient(to right,var(--k) 0 var(--tw,2px),transparent var(--tw,2px));background-repeat:repeat-x}
+
+/* tempo */
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:.6rem 0}
+.cc{border:2px solid var(--tem);border-radius:6px;background:var(--paper);text-align:center;padding:.5rem 0}
+.cv{display:block;font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.cl{display:block;color:var(--tem);font-weight:700}
+.cc.flash{animation:flash .8s ease}
+@keyframes flash{0%{background:var(--mark)}100%{background:var(--paper)}}
+.cmsg{min-height:3em}
+.tt{border-collapse:collapse;font-size:1.3rem;font-variant-numeric:tabular-nums;margin:.5rem 0;background:var(--paper)}
+.tt th,.tt td{padding:.25rem .7rem;text-align:right;border-bottom:1px solid var(--line)}
+.tt thead th{font-size:.95rem;border-bottom:1.5px solid var(--ink)}
+.tt tbody th{color:var(--muted);text-align:center;font-weight:700;padding-right:.3rem}
+.tt tr.res td{font-weight:700;border-top:1.5px solid var(--ink)}
+.tt tr.hi td{background:var(--mark);color:var(--mark-ink)}
+.ttwrap{overflow-x:auto}
+
+/* linea dei tempi verticale */
+.tl{margin:.6rem 0;padding-left:.2rem}
+.tl-t{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:.6rem}
+.tl-t::before{content:"";width:.8rem;height:.8rem;border-radius:50%;background:var(--tem);flex:none}
+.tl-j{margin-left:.36rem;border-left:3px solid var(--tem);padding:.35rem 0 .35rem 1.1rem;color:var(--tem);font-weight:700;font-size:1.05rem}
+.tl-j small{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:.3rem}
+.tl-sum{margin-top:.6rem;font-size:1.15rem;font-variant-numeric:tabular-nums}
+
+/* esercizi */
+.exhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;font-weight:700;margin-bottom:.6rem}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.opt-badge{display:inline-block;border:1.5px solid var(--muted);border-radius:4px;padding:0 .35rem;margin-left:.4rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.ctx{display:flex;gap:.3rem;align-items:flex-start;font-size:1.1rem;padding:.75rem .9rem;background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:.4rem}
+.ctx p{flex:1;min-width:0;margin:0}
+.part{padding-block:.8rem;border-top:1px dashed var(--line)}
+.part:first-child{border-top:0}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .6rem;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.ans{display:inline-flex;align-items:center;gap:.35rem}
+input.num{font:inherit;font-size:1.3rem;width:5.6em;padding:.3rem .5rem;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right;min-height:48px;font-variant-numeric:tabular-nums}
+input.num.sm{width:3.3em}
+input.num:focus{border-color:var(--ink);outline:none}
+input.num:disabled{border-color:var(--ok);color:var(--ok);background:var(--ok-bg);opacity:1}
+.q{margin:0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:.5rem}
+.opt{text-align:left;padding:.7rem 1rem;border:2px solid var(--line);background:var(--paper);border-radius:6px;min-height:50px;cursor:pointer;font-size:1.05rem}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ink)}
+.opt.wrong{border-color:var(--no);background:var(--no-bg);text-decoration:line-through;color:var(--muted)}
+.opt:disabled{cursor:default}
+.fb{font-weight:700;margin-top:.6rem;min-height:0}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)} .fb.info{color:var(--muted)}
+.fb .mk{display:inline-block;width:1.3rem}
+.hints{display:flex;flex-direction:column;gap:6px;margin-top:.6rem}
+.hint{background:var(--soft);border-radius:6px;padding:.7rem .95rem}
+.hint .lab{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .2rem;font-weight:700}
+.hint p:last-child{margin-bottom:0}
+.hint.sol{background:var(--paper);border:1.5px solid var(--ink)}
+.small{font-size:.88rem;color:var(--muted)}
+.shake{animation:shake .3s ease}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.next{margin-top:1rem}
+.sum{padding:1rem 0}
+.sum .big{font-size:1.5rem;font-weight:700}
+
+/* esempi svolti */
+.worked h2{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.wsteps{list-style:none;padding:0;margin:.8rem 0 0;counter-reset:st}
+.wsteps li{counter-increment:st;position:relative;padding:.75rem 0 .75rem 2.4rem;border-top:1px solid var(--line);animation:in .35s ease}
+.wsteps li::before{content:counter(st);position:absolute;left:0;top:.75rem;width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.wsteps li>p:first-child{display:inline;margin:0}
+.wsteps li>.say{margin-top:-.2rem}
+.wsteps .tab,.wsteps .calc,.wsteps .tt,.wsteps .barw,.wsteps .tl{margin-top:.5rem}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.scheda{display:grid;gap:8px}
+.scheda>div{border:1.5px solid var(--ink);border-radius:6px;padding:.7rem .9rem;background:var(--paper)}
+.scheda h3{font-size:.95rem}
+
+@media (max-width:420px){
+  h1{font-size:1.5rem}
+  .mast h1{font-size:1.7rem}
+  .eq{font-size:1.2rem}
+  .tab .th{font-size:.82rem}
+  .tab .td{font-size:1.3rem}
+  .ph{font-size:.74rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ---------- memoria locale (solo comodità) ---------- */
+const LS = "palestra-misure-v2";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { store = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} }
+function markDone(mid, ph){ store.done = store.done || {}; (store.done[mid] = store.done[mid] || {})[ph] = 1; save(); }
+function isDone(mid, ph){ return !!(store.done && store.done[mid] && store.done[mid][ph]); }
+if (store.big) document.documentElement.classList.add("big");
+
+/* ---------- unità ---------- */
+const KINDS = {
+  lun: { name: "Lunghezza", units: ["km","hm","dam","m","dm","cm","mm"] },
+  mas: { name: "Massa",     units: ["kg","hg","dag","g","dg","cg","mg"] },
+  cap: { name: "Capacità",  units: ["kl","hl","dal","ℓ","dl","cl","ml"] }
+};
+const UKIND = {};
+for (const k in KINDS) KINDS[k].units.forEach(u => UKIND[u] = k);
+UKIND["l"] = "cap"; UKIND["dm³"] = "cap"; UKIND["cm³"] = "cap";
+["d","h","min","s"].forEach(u => UKIND[u] = "tem");
+const unitRe = () => /(^|[\d\s(«])(dm³|cm³|dam|dag|dal|km|hm|dm|cm|mm|kg|hg|dg|cg|mg|kl|hl|dl|cl|ml|min|ℓ|m|g|l|h|s|d)(?=$|[\s.,;:)?!»])/g;
+const UNIT_WORDS = {km:"chilometri",hm:"ettometri",dam:"decametri",m:"metri",dm:"decimetri",cm:"centimetri",mm:"millimetri",
+  kg:"chilogrammi",hg:"ettogrammi",dag:"decagrammi",g:"grammi",dg:"decigrammi",cg:"centigrammi",mg:"milligrammi",
+  kl:"chilolitri",hl:"ettolitri",dal:"decalitri","ℓ":"litri",l:"litri",dl:"decilitri",cl:"centilitri",ml:"millilitri",
+  "dm³":"decimetri cubi","cm³":"centimetri cubi",h:"ore",min:"minuti",s:"secondi",d:"giorni"};
+
+function colorUnits(root){
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    n.parentElement && n.parentElement.closest(".nocol, .u, script, style, option") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue;
+    if (!unitRe().test(t)) return;
+    const frag = document.createDocumentFragment(); let last = 0;
+    t.replace(unitRe(), (m, pre, u, off) => {
+      const start = off + pre.length;
+      frag.append(t.slice(last, start));
+      const s = document.createElement("span"); s.className = "u u-" + UKIND[u]; s.textContent = u;
+      frag.append(s); last = start + u.length; return m;
+    });
+    frag.append(t.slice(last));
+    n.replaceWith(frag);
+  });
+}
+
+/* ---------- lettura ad alta voce ---------- */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+if (!canSpeak) document.documentElement.classList.add("nosay");
+const SAY = `<button type="button" class="say" aria-label="Ascolta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+function toSpeech(t){
+  return t.replace(/(\d{1,2}):(\d{2})/g, "$1 e $2")
+    .replace(/=\s*\?/g, " uguale quanto? ")
+    .replace(unitRe(), (m, p, u) => p + UNIT_WORDS[u])
+    .replace(/ : /g, " diviso ").replace(/×/g, " per ").replace(/−/g, " meno ")
+    .replace(/=/g, " uguale ").replace(/½/g, "mezzo ").replace(/→/g, ", ").replace(/·/g, ", ")
+    .replace(/\s+/g, " ");
+}
+function speak(text){
+  try {
+    const s = window.speechSynthesis; s.cancel();
+    const u = new SpeechSynthesisUtterance(toSpeech(text)); u.lang = "it-IT"; u.rate = 0.9;
+    const v = s.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("it")); if (v) u.voice = v;
+    s.speak(u);
+  } catch (e) {}
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".say"); if (!b) return;
+  const sc = b.closest(".say-scope"); if (!sc) return;
+  const c = sc.cloneNode(true);
+  c.querySelectorAll(".say, .nocol, .tab, .tt").forEach(x => x.remove());
+  c.querySelectorAll("input").forEach(x => x.replaceWith(" quanto "));
+  speak(c.textContent);
+});
+
+/* ---------- numeri ---------- */
+function fmt(n){
+  n = Math.round(n * 1e6) / 1e6;
+  let s = String(n); if (s.includes("e")) s = n.toFixed(6).replace(/\.?0+$/, "");
+  let [i, d] = s.split(".");
+  if (i.length >= 5) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return d ? i + "," + d : i;
+}
+function parseNum(s){
+  s = String(s).trim().replace(/[\s  ]/g, "");
+  if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  return /^\d+(\.\d+)?$|^\.\d+$/.test(s) ? parseFloat(s) : NaN;
+}
+const near = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
+function isPow10Off(v, a){
+  if (!a || v <= 0) return false;
+  const r = Math.log10(v / a), n = Math.round(r);
+  return n !== 0 && Math.abs(r - n) < 1e-9;
+}
+const POW = ["1","10","100","1000","10 000","100 000","1 000 000"];
+
+/* ---------- tabella delle equivalenze ---------- */
+function place(v, u){
+  const [ip, dp = ""] = v.replace(".", ",").split(",");
+  const id = ip.replace(/^0+(?=\d)/, "");
+  const cells = {};
+  for (let j = 0; j < id.length; j++) cells[u - (id.length - 1 - j)] = id[j];
+  for (let i = 0; i < dp.length; i++) cells[u + 1 + i] = dp[i];
+  const cols = Object.keys(cells).map(Number);
+  if (Math.min(...cols) < 0 || Math.max(...cols) > 6) return null;
+  return cells;
+}
+function conv(cells, u, t){
+  const cols = Object.keys(cells).map(Number);
+  const f = Math.min(...cols), l = Math.max(...cols);
+  const a = Math.min(f, t), b = Math.max(l, t);
+  const out = [];
+  for (let c = a; c <= b; c++) out.push({ c, d: cells[c] !== undefined ? cells[c] : "0", added: cells[c] === undefined });
+  const ip = out.filter(o => o.c <= t), dp = out.filter(o => o.c > t);
+  for (let i = 0; i < ip.length - 1 && ip[i].d === "0"; i++) ip[i].dim = true;
+  for (let i = dp.length - 1; i >= 0 && dp[i].d === "0"; i--) dp[i].dim = true;
+  const s = ip.filter(o => !o.dim).map(o => o.d).join("") + (dp.some(o => !o.dim) ? "," + dp.filter(o => !o.dim).map(o => o.d).join("") : "");
+  return { out, s };
+}
+function tabCore(k, v, u, t, interactive){
+  const K = KINDS[k]; const cells = place(v, u); if (!cells) return null;
+  const tt = (t == null) ? u : t; const r = conv(cells, u, tt); const show = (t != null && t !== u);
+  const decVisible = r.out.some(o => o.c > tt && !o.dim);
+  let head = "", vol = "", body = "";
+  for (let c = 0; c < 7; c++){
+    const cls = ["th", c === 3 ? "base" : "", (t != null && c === t) ? "sel" : ""].join(" ").trim();
+    head += interactive ? `<button type="button" class="${cls}" data-col="${c}" aria-label="Trasforma in ${K.units[c]}">${K.units[c]}</button>` : `<div class="${cls}">${K.units[c]}</div>`;
+    if (k === "cap") vol += `<div class="tv">${c === 3 ? "= dm³" : c === 6 ? "= cm³" : ""}</div>`;
+    const o = r.out.find(o => o.c === c);
+    let dc = "td", d = "";
+    if (o){ d = o.d; if (o.dim) dc += " dim"; else if (o.added && show) dc += " added"; }
+    if (c === tt) dc += " unit";
+    if (c === tt && decVisible) dc += " comma";
+    body += `<div class="${dc}">${d}</div>`;
+  }
+  return { html: `<div class="tab k-${k} nocol" role="group" aria-label="Tabella della ${K.name.toLowerCase()}">${head}${vol}${body}</div>`, res: r.s };
+}
+function tab(k, v, u, t){ const x = tabCore(k, v, u, t, false); return x ? x.html : ""; }
+function stepText(k, u, t){
+  const U = KINDS[k].units, n = t - u;
+  if (n === 0) return "Stessa unità: il numero non cambia.";
+  const a = Math.abs(n), g = a === 1 ? "gradino" : "gradini";
+  const path = (n > 0 ? U.slice(u, t + 1) : U.slice(t, u + 1).reverse()).join(" → ");
+  return n > 0
+    ? `${path}: ${a} ${g} verso destra → <b>× ${POW[a]}</b>. Unità più piccola, numero più grande.`
+    : `${path}: ${a} ${g} verso sinistra → <b>: ${POW[a]}</b>. Unità più grande, numero più piccolo.`;
+}
+
+/* ---------- aiuti grafici ---------- */
+function barHTML(part, whole, k, unit){
+  const p = Math.max(0.8, part / whole * 100);
+  return `<div class="barw k-${k}"><div class="bar" role="img" aria-label="${fmt(part)} su ${fmt(whole)} ${unit}"><div class="fill" style="width:${p}%"></div></div><div class="barlab"><span>ho <b>${fmt(part)} ${unit}</b></span><span>mancano <b>${fmt(whole - part)} ${unit}</b></span></div></div>`;
+}
+function tT(rows, cols = ["h","min","s"], hi = -1){
+  return `<div class="ttwrap"><table class="tt nocol"><thead><tr><th></th>${cols.map(c => `<th><span class="u u-tem">${c}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === hi ? "hi" : ""} ${r[0] === "=" ? "res" : ""}"><th>${r[0]}</th>${r.slice(1).map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const hm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
+function fmtHM(t){ const h = Math.floor(t / 60), m = t % 60; return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; }
+function jumps(a, b){
+  const J = []; let cur = a;
+  const sameHour = Math.floor(a / 60) === Math.floor(b / 60);
+  if (sameHour){ J.push({ to: b, min: b - a, note: "" }); return J; }
+  if (a % 60 !== 0){ const nx = (Math.floor(a / 60) + 1) * 60; J.push({ to: nx, min: nx - a, note: "fino all'ora piena" }); cur = nx; }
+  const hrs = Math.floor(b / 60) - cur / 60;
+  if (hrs > 0){ J.push({ to: cur + hrs * 60, h: hrs, note: "ore intere" }); cur += hrs * 60; }
+  if (b > cur) J.push({ to: b, min: b - cur, note: "i minuti che restano" });
+  return J;
+}
+function sumText(J, a, b){
+  const parts = J.map(j => j.h ? `${j.h} h` : `${j.min} min`).join(" + ");
+  const minSum = J.reduce((s, j) => s + (j.min || 0), 0), hrs = J.reduce((s, j) => s + (j.h || 0), 0);
+  if (J.length === 1) return `Totale: <b>${fmtHM(b - a)}</b>`;
+  const mid = minSum >= 60 ? ` = ${hrs ? hrs + " h " : ""}${minSum} min` : "";
+  return `${parts}${mid} = <b>${fmtHM(b - a)}</b>`;
+}
+function tlHTML(a, b, shown = 99){
+  const J = jumps(a, b);
+  let s = `<div class="tl nocol"><div class="tl-t">${hm(a)}</div>`;
+  J.forEach((j, i) => { if (i < shown) s += `<div class="tl-j">+ ${j.h ? j.h + " h" : j.min + " min"}${j.note ? `<small>${j.note}</small>` : ""}</div><div class="tl-t">${hm(j.to)}</div>`; });
+  if (shown >= J.length) s += `<div class="tl-sum">${sumText(J, a, b)}</div>`;
+  return s + "</div>";
+}
+
+/* ---------- costruttori di esercizi ---------- */
+const N = (q, unit, a, hints = [], sol = "", errs = null) => ({ type: "num", q, unit, a, hints, sol, errs });
+const T = (q, fields, a, hints = [], sol = "", errs = null, normal = true) => ({ type: "time", q, fields, a, hints, sol, errs, normal });
+const C = (q, opts, a, hints = [], sol = "") => ({ type: "choice", q, opts, a, hints, sol });
+const X = (...parts) => ({ parts });
+const P = (ctx, ...parts) => ({ ctx, parts });
+const FAC = ex => (ex.opt = true, ex);
+const OPS = ["+ addizione", "− sottrazione", "× moltiplicazione", ": divisione"];
+const SECS = { d: 86400, h: 3600, min: 60, s: 1 };
+const OK_MSG = ["Giusto.", "Esatto.", "Bene così.", "Perfetto."];
+
+function renderPart(p, host, mode, done){
+  const el = document.createElement("div"); el.className = "part";
+  let inner = "";
+  if (p.type === "num"){
+    inner = `<div class="eq say-scope"><span class="q">${p.q}</span><span class="ans"><input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Risposta"><span class="u u-${UKIND[p.unit] || "x"}">${p.unit}</span></span>${SAY}</div>`;
+  } else if (p.type === "time"){
+    inner = `<div class="eq say-scope"><span class="q">${p.q}</span>${p.fields.map(f => `<span class="ans"><input class="num sm" type="text" inputmode="numeric" autocomplete="off" aria-label="${f}"><span class="u u-tem">${f}</span></span>`).join("")}${SAY}</div>`;
+  } else {
+    inner = `<div class="say-scope qrow"><p class="q">${p.q}</p>${SAY}</div><div class="opts">${p.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
+  }
+  const nh = (p.hints || []).length, hasHelp = nh > 0 || !!p.sol;
+  inner += `<div class="actions">${p.type !== "choice" ? `<button type="button" class="btn chk">Controlla</button>` : ""}${hasHelp ? `<button type="button" class="btn ghost hb">Aiuto</button>` : ""}</div><div class="fb" aria-live="polite"></div><div class="hints"></div>`;
+  el.innerHTML = inner; host.appendChild(el); colorUnits(el);
+
+  let wrong = 0, hi = 0, helped = false, solved = false, avail = mode !== "solo";
+  const fb = el.querySelector(".fb"), hb = el.querySelector(".hb"), hintsBox = el.querySelector(".hints"), chk = el.querySelector(".chk");
+  const inputs = [...el.querySelectorAll("input")];
+  const msg = (m, cls) => { fb.className = "fb " + cls; fb.innerHTML = m; colorUnits(fb); };
+  function updHb(){
+    if (!hb) return;
+    let label = null;
+    if (hi < nh) label = hi === 0 ? "Aiuto" : "Altro aiuto";
+    else if (p.sol && hi === nh) label = "Mostra la soluzione";
+    if (label && avail && !solved){ hb.hidden = false; hb.textContent = label; } else hb.hidden = true;
+  }
+  function addHelp(){
+    helped = true;
+    const d = document.createElement("div");
+    if (hi < nh){ d.className = "hint"; d.innerHTML = `<p class="lab">Aiuto ${hi + 1}</p><div>${p.hints[hi]}</div>`; }
+    else { d.className = "hint sol"; d.innerHTML = `<p class="lab">Soluzione</p><div>${p.sol}</div><p class="small">${p.type === "choice" ? "Ora scegli tu la risposta." : "Ora scrivi tu la risposta."}</p>`; }
+    hintsBox.appendChild(d); colorUnits(d); hi++; updHb();
+    d.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function correct(){
+    solved = true;
+    inputs.forEach(i => i.disabled = true);
+    el.querySelectorAll(".opt").forEach(b => b.disabled = true);
+    if (chk) chk.hidden = true; updHb();
+    msg(`<span class="mk" aria-hidden="true">✓</span>${OK_MSG[Math.floor(Math.random() * OK_MSG.length)]}`, "ok");
+    done(wrong === 0 && !helped);
+  }
+  function fail(m){
+    wrong++; avail = true; updHb();
+    msg(`<span class="mk" aria-hidden="true">✗</span>${m}`, "no");
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  }
+  const tryMore = hasHelp ? " Riprova, oppure chiedi un aiuto." : " Riprova.";
+  function check(){
+    if (solved) return;
+    if (p.type === "num"){
+      const raw = inputs[0].value;
+      if (!raw.trim()) return msg("Scrivi un numero nella casella.", "info");
+      const v = parseNum(raw);
+      if (isNaN(v)) return msg("Scrivi solo il numero, per esempio 3,5.", "info");
+      if (near(v, p.a)) return correct();
+      const e = p.errs && p.errs[String(v)];
+      if (e) return fail(e);
+      if (isPow10Off(v, p.a)) return fail("Le cifre vanno bene, ma la virgola o gli zeri no. Conta di nuovo i gradini.");
+      return fail("Non ancora." + tryMore);
+    }
+    if (p.type === "time"){
+      if (inputs.every(i => !i.value.trim())) return msg("Scrivi i numeri nelle caselle.", "info");
+      const vals = inputs.map(i => i.value.trim() === "" ? 0 : parseNum(i.value));
+      if (vals.some(x => isNaN(x))) return msg("Scrivi solo numeri interi nelle caselle.", "info");
+      if (vals.every((x, i) => x === p.a[i])) return correct();
+      const e = p.errs && p.errs[vals.join(" ")];
+      if (e) return fail(e);
+      if (p.normal !== false){
+        const tot = vals.reduce((s, x, i) => s + x * SECS[p.fields[i]], 0);
+        const want = p.a.reduce((s, x, i) => s + x * SECS[p.fields[i]], 0);
+        if (tot === want) return fail("Il tempo è giusto, ma non è in forma normale: minuti e secondi devono essere meno di 60.");
+        if (vals.some((x, i) => p.fields[i] !== "h" && x >= 60)) return fail("Minuti e secondi devono essere meno di 60. Riduci in forma normale.");
+      }
+      return fail("Non ancora. Controlla colonna per colonna." + (hasHelp ? " Puoi chiedere un aiuto." : ""));
+    }
+  }
+  if (chk) chk.onclick = check;
+  if (hb) hb.onclick = addHelp;
+  inputs.forEach((inp, i) => inp.addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); if (i < inputs.length - 1 && !inputs[i + 1].value) inputs[i + 1].focus(); else check(); }
+  }));
+  el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if (solved) return;
+    if (+b.dataset.i === p.a){ b.classList.add("right"); correct(); }
+    else { b.classList.add("wrong"); b.disabled = true; fail("No." + tryMore); }
+  });
+  updHb();
+  if (inputs[0] && matchMedia("(pointer: fine)").matches) inputs[0].focus({ preventScroll: true });
+}
+
+function runExercises(host, L, mode, opts = {}){
+  const list = typeof L === "function" ? L() : L;
+  let i = 0, clean = 0;
+  const word = mode === "mini" ? "Domanda" : "Esercizio";
+  function show(){
+    host.innerHTML = "";
+    if (i >= list.length) return summary();
+    const ex = list[i];
+    const box = document.createElement("div"); box.className = "ex";
+    box.innerHTML = `<div class="exhead"><span>${word} ${i + 1} di ${list.length}${ex.opt ? `<span class="opt-badge">facoltativo</span>` : ""}</span><span class="dots" aria-hidden="true">${list.map((_, j) => `<i class="${j < i ? "on" : j === i ? "cur" : ""}"></i>`).join("")}</span></div>${ex.ctx ? `<div class="ctx say-scope"><p>${ex.ctx}</p>${SAY}</div>` : ""}<div class="parts"></div><div class="next" hidden><button type="button" class="btn nx">${i + 1 < list.length ? "Avanti" : "Fine"}</button></div>`;
+    host.appendChild(box); colorUnits(box.querySelector(".ctx"));
+    const ph = box.querySelector(".parts"); let k = 0, allClean = true;
+    const nextPart = () => {
+      if (k >= ex.parts.length){
+        if (allClean) clean++;
+        const n = box.querySelector(".next"); n.hidden = false;
+        box.querySelector(".nx").focus({ preventScroll: true });
+        n.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return;
+      }
+      renderPart(ex.parts[k++], ph, mode, c => { if (!c) allClean = false; nextPart(); });
+    };
+    nextPart();
+    box.querySelector(".nx").onclick = () => { i++; show(); if (mode !== "mini") toTop(host); };
+  }
+  function summary(){
+    if (mode === "mini"){ host.innerHTML = `<p class="fb ok"><span class="mk" aria-hidden="true">✓</span>Fatto. ${clean} su ${list.length} al primo colpo.</p><div class="actions"><button type="button" class="btn ghost again">Rifai le domande</button></div>`; host.querySelector(".again").onclick = () => runExercises(host, L, mode, opts); return; }
+    const n = list.length;
+    const note = clean === n ? "Tutto giusto al primo colpo." : clean >= n * 0.6 ? "Bene. Se vuoi, rifai il giro: gli esercizi dove hai usato l'aiuto diventano più facili." : "Va bene così: stai imparando. Rifai questa parte domani e sarà più facile.";
+    host.innerHTML = `<div class="sum"><p class="big">Finito.</p><p>Giusti al primo tentativo, senza aiuto: <b>${clean} su ${n}</b>.</p><p>${note}</p><div class="actions"><button type="button" class="btn nx">${opts.nextLabel || "Torna ai moduli"}</button><button type="button" class="btn ghost again">Rifai</button></div></div>`;
+    host.querySelector(".again").onclick = () => { runExercises(host, L, mode, opts); toTop(host); };
+    host.querySelector(".nx").onclick = () => opts.onNext && opts.onNext();
+    opts.onDone && opts.onDone(clean, n);
+  }
+  show();
+}
+
+function worked(host, exs, endLabel, onEnd){
+  let e = 0;
+  function show(){
+    host.innerHTML = "";
+    const ex = exs[e];
+    const box = document.createElement("div"); box.className = "worked";
+    box.innerHTML = `<div class="exhead"><span>Esempio ${e + 1} di ${exs.length}${ex.opt ? `<span class="opt-badge">facoltativo</span>` : ""}</span><span class="dots" aria-hidden="true">${exs.map((_, j) => `<i class="${j < e ? "on" : j === e ? "cur" : ""}"></i>`).join("")}</span></div><h2>${ex.title}</h2><ol class="wsteps"></ol><div class="actions"><button type="button" class="btn nxs">Passo successivo</button></div>`;
+    host.appendChild(box); colorUnits(box.querySelector("h2"));
+    const ol = box.querySelector(".wsteps"), b = box.querySelector(".nxs"); let s = 0;
+    const add = () => {
+      const st = ex.steps[s++];
+      const li = document.createElement("li"); li.className = "say-scope";
+      li.innerHTML = `<p>${st.t}</p>${SAY}${st.v || ""}`;
+      ol.appendChild(li); colorUnits(li);
+      if (s > 1) b.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (s >= ex.steps.length){
+        if (e + 1 < exs.length){ b.textContent = "Esempio successivo"; b.onclick = () => { e++; show(); toTop(host); }; }
+        else { b.textContent = endLabel; b.onclick = onEnd; }
+      }
+    };
+    b.onclick = add; add();
+  }
+  show();
+}
+function toTop(el){ const y = el.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y) }); }
+function blk(host, html){ const d = document.createElement("div"); d.className = "blk"; d.innerHTML = html; host.appendChild(d); colorUnits(d); return d; }
+
+/* ============ WIDGET DEI MODULI ============ */
+function segmentWidget(host){
+  const SEG = [
+    { lab: "cm", n: 12, res: "AB = 12 cm" },
+    { lab: "mm", n: 120, res: "AB = 120 mm" },
+    { lab: "u = 3 cm", n: 4, res: "AB = 4 u" },
+    { lab: "u = 6 cm", n: 2, res: "AB = 2 u" }
+  ];
+  const d = blk(host, `<h2>La misura dipende dall'unità</h2>
+    <p class="say-scope">Misuro lo stesso segmento AB con unità diverse. Scegli l'unità. ${SAY}</p>
+    <div class="chips k-lun">${SEG.map((s, i) => `<button type="button" class="chip" data-i="${i}">${s.lab}</button>`).join("")}</div>
+    <div class="segw k-lun"><div class="segrow"><span>A</span><div class="seg"><div class="segline"></div><div class="segticks"></div></div><span>B</span></div></div>
+    <p class="res seg-res" aria-live="polite"></p>
+    <p class="say-scope">Il segmento è sempre lo stesso. Cambia l'unità, quindi cambia il numero. <b>Unità più piccola → numero più grande.</b> ${SAY}</p>
+    <p class="tip">Con il righello: metti lo 0 all'inizio del segmento, poi leggi il numero alla fine.</p>`);
+  const ticks = d.querySelector(".segticks"), res = d.querySelector(".seg-res");
+  const set = i => {
+    const s = SEG[i];
+    d.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", +c.dataset.i === i));
+    ticks.style.backgroundSize = `${100 / s.n}% 100%`;
+    ticks.style.setProperty("--tw", s.n > 40 ? "1px" : "2px");
+    res.innerHTML = s.res + (s.lab.startsWith("u") ? ` <span class="small">(con ${s.lab})</span>` : "");
+    colorUnits(res);
+  };
+  d.querySelectorAll(".chip").forEach(c => c.onclick = () => set(+c.dataset.i));
+  set(0);
+}
+
+function eqWidget(host){
+  const d = blk(host, `<h2>Prova con la tabella</h2>
+    <div class="chips">${["lun","mas","cap"].map(k => `<button type="button" class="chip k-${k}" data-k="${k}">${KINDS[k].name}</button>`).join("")}</div>
+    <div class="eqin"><label for="eqv-n">Numero</label><input id="eqv-n" class="num" type="text" inputmode="decimal" autocomplete="off"><select id="eqv-u" aria-label="Unità di partenza"></select></div>
+    <p class="tip">Ora tocca nella tabella l'unità di arrivo.</p>
+    <div class="eqtab"></div><div class="eqres" aria-live="polite"></div>`);
+  const DEF = { lun: ["3,5", 3], mas: ["2,7", 0], cap: ["1,5", 3] };
+  let k = "lun", t = null;
+  const nI = d.querySelector("#eqv-n"), uS = d.querySelector("#eqv-u"), tb = d.querySelector(".eqtab"), rs = d.querySelector(".eqres");
+  function setK(nk){
+    k = nk; t = null;
+    d.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.k === k));
+    uS.innerHTML = KINDS[k].units.map((u, i) => `<option value="${i}">${u}</option>`).join("");
+    nI.value = DEF[k][0]; uS.value = String(DEF[k][1]); draw();
+  }
+  function draw(){
+    const v = nI.value.trim().replace(/\s/g, ""), u = +uS.value, U = KINDS[k].units;
+    if (!/^\d+([.,]\d+)?$/.test(v)){ tb.innerHTML = ""; rs.innerHTML = `<p class="warn">Scrivi un numero, per esempio 3,5.</p>`; return; }
+    const x = tabCore(k, v.replace(".", ","), u, t, true);
+    if (!x){ tb.innerHTML = ""; rs.innerHTML = `<p class="warn">Questo numero non entra nella tabella. Prova con un numero più corto.</p>`; return; }
+    tb.innerHTML = x.html;
+    tb.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { t = +b.dataset.col; draw(); });
+    rs.innerHTML = t == null
+      ? `<p class="res">${fmt(parseNum(v))} ${U[u]} = ? </p>`
+      : `<p class="res">${fmt(parseNum(v))} ${U[u]} = <b>${fmt(parseNum(x.res))} ${U[t]}</b></p><p>${stepText(k, u, t)}</p>`;
+    colorUnits(rs);
+  }
+  d.querySelectorAll(".chip").forEach(c => c.onclick = () => setK(c.dataset.k));
+  nI.oninput = () => { t = null; draw(); };
+  uS.onchange = () => { t = null; draw(); };
+  setK("lun");
+}
+
+function mancaWidget(host){
+  const PR = [
+    { k: "lun", w: "1 km", part: 300, unit: "m", whole: 1000 },
+    { k: "lun", w: "1 km", part: 7, unit: "hm", whole: 10 },
+    { k: "lun", w: "1 km", part: 2, unit: "m", whole: 1000 },
+    { k: "cap", w: "1 ℓ", part: 4, unit: "dl", whole: 10 },
+    { k: "cap", w: "1 ℓ", part: 15, unit: "cl", whole: 100 },
+    { k: "cap", w: "1 ℓ", part: 250, unit: "ml", whole: 1000 }
+  ];
+  const d = blk(host, `<h2>Prova: quanto manca?</h2><p class="tip">Scegli un esempio.</p>
+    <div class="chips">${PR.map((p, i) => `<button type="button" class="chip k-${p.k}" data-i="${i}">${p.part} ${p.unit}</button>`).join("")}</div>
+    <div class="mw" aria-live="polite"></div>`);
+  const mw = d.querySelector(".mw");
+  const set = i => {
+    const p = PR[i];
+    d.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", +c.dataset.i === i));
+    mw.innerHTML = `<p class="calc">Quanto manca a <b>${p.w}</b>? Ho ${p.part} ${p.unit}.</p>${barHTML(p.part, p.whole, p.k, p.unit)}
+      <p class="calc">1. ${p.w} = <b>${fmt(p.whole)} ${p.unit}</b></p><p class="calc">2. ${fmt(p.whole)} − ${p.part} = <b>${fmt(p.whole - p.part)} ${p.unit}</b></p>`;
+    colorUnits(mw);
+  };
+  d.querySelectorAll(".chip").forEach(c => c.onclick = () => set(+c.dataset.i));
+  set(0);
+}
+
+function counterWidget(host){
+  const d = blk(host, `<h2>Prova il contatore</h2>
+    <p class="say-scope">Premi i pulsanti. Guarda che cosa succede quando arrivi a 60. ${SAY}</p>
+    <div class="cnt"><div class="cc" data-f="h"><span class="cv">0</span><span class="cl">h</span></div><div class="cc" data-f="m"><span class="cv">0</span><span class="cl">min</span></div><div class="cc" data-f="s"><span class="cv">0</span><span class="cl">s</span></div></div>
+    <div class="actions"><button type="button" class="btn" data-a="s">+ 10 s</button><button type="button" class="btn" data-a="m">+ 10 min</button><button type="button" class="btn ghost" data-a="r">Ricomincia</button></div>
+    <p class="cmsg" aria-live="polite"></p>`);
+  let st = { h: 0, m: 55, s: 40 };
+  const cells = { h: d.querySelector('[data-f="h"]'), m: d.querySelector('[data-f="m"]'), s: d.querySelector('[data-f="s"]') };
+  const cm = d.querySelector(".cmsg");
+  const flash = f => { cells[f].classList.remove("flash"); void cells[f].offsetWidth; cells[f].classList.add("flash"); };
+  const draw = () => { for (const f in cells) cells[f].querySelector(".cv").textContent = st[f]; };
+  d.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const a = b.dataset.a; let m = "";
+    if (a === "r"){ st = { h: 0, m: 55, s: 40 }; cm.innerHTML = ""; draw(); return; }
+    if (a === "s"){ st.s += 10; flash("s"); }
+    if (a === "m"){ st.m += 10; flash("m"); }
+    if (st.s >= 60){ st.s -= 60; st.m++; flash("m"); m += `<b>60 s fanno 1 min.</b> I secondi ripartono da ${st.s}. `; }
+    if (st.m >= 60){ st.m -= 60; st.h++; flash("h"); m += `<b>60 min fanno 1 h.</b> I minuti ripartono da ${st.m}.`; }
+    cm.innerHTML = m || "Ancora meno di 60: niente cambio."; colorUnits(cm); draw();
+  });
+  draw();
+}
+
+function normWidget(host){
+  const PR = [[3, 70, 85], [1, 59, 75], [2, 125, 30]];
+  const d = blk(host, `<h2>Forma normale</h2>
+    <p class="say-scope">Alla fine di un'operazione, <b>secondi e minuti devono essere meno di 60</b>. Se sono 60 o di più: tolgo 60 e aggiungo 1 all'unità più grande. Prima i secondi, poi i minuti. ${SAY}</p>
+    <div class="nw"></div>
+    <div class="actions"><button type="button" class="btn" data-a="s">Sistema i secondi</button><button type="button" class="btn" data-a="m">Sistema i minuti</button><button type="button" class="btn ghost" data-a="n">Nuovo esempio</button></div>
+    <p class="cmsg" aria-live="polite"></p>`);
+  let pi = 0, st;
+  const nw = d.querySelector(".nw"), cm = d.querySelector(".cmsg");
+  const load = () => { const p = PR[pi]; st = { h: p[0], m: p[1], s: p[2] }; cm.innerHTML = "Da sistemare."; draw(-1); };
+  const draw = hi => { nw.innerHTML = tT([["", st.h, st.m, st.s]], ["h","min","s"], hi); if (st.s < 60 && st.m < 60){ cm.innerHTML = `Forma normale: <b>${st.h} h ${st.m} min ${st.s} s</b>. Fatto.`; colorUnits(cm); } };
+  d.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === "n"){ pi = (pi + 1) % PR.length; load(); return; }
+    if (a === "s"){
+      if (st.s < 60){ cm.innerHTML = "I secondi sono già meno di 60."; colorUnits(cm); return; }
+      st.s -= 60; st.m++; cm.innerHTML = "Tolgo 60 s e aggiungo 1 min."; colorUnits(cm); draw(0);
+    }
+    if (a === "m"){
+      if (st.s >= 60){ cm.innerHTML = "Prima sistema i secondi."; colorUnits(cm); return; }
+      if (st.m < 60){ cm.innerHTML = "I minuti sono già meno di 60."; colorUnits(cm); return; }
+      st.m -= 60; st.h++; cm.innerHTML = "Tolgo 60 min e aggiungo 1 h."; colorUnits(cm); draw(0);
+    }
+  });
+  load();
+}
+
+function timelineWidget(host){
+  const PR = [[555, 640], [875, 970], [1130, 1265], [500, 535]];
+  const d = blk(host, `<h2>Prova i salti</h2><p class="tip">Scegli due orari, poi fai un salto alla volta.</p>
+    <div class="chips k-tem">${PR.map((p, i) => `<button type="button" class="chip" data-i="${i}">${hm(p[0])} → ${hm(p[1])}</button>`).join("")}</div>
+    <div class="tlw" aria-live="polite"></div>
+    <div class="actions"><button type="button" class="btn jump">Fai il salto</button></div>`);
+  let pi = 0, shown = 0;
+  const tw = d.querySelector(".tlw"), jb = d.querySelector(".jump");
+  const draw = () => {
+    const [a, b] = PR[pi], J = jumps(a, b);
+    tw.innerHTML = `<p class="calc">Dalle <b>${hm(a)}</b> alle <b>${hm(b)}</b></p>` + tlHTML(a, b, shown);
+    jb.hidden = shown >= J.length;
+    jb.textContent = shown === 0 ? "Fai il primo salto" : "Fai il salto successivo";
+  };
+  const set = i => { pi = i; shown = 0; d.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", +c.dataset.i === i)); draw(); };
+  d.querySelectorAll(".chip").forEach(c => c.onclick = () => set(+c.dataset.i));
+  jb.onclick = () => { shown++; draw(); };
+  set(1);
+}
+
+function miniQuiz(host, title, list){
+  const d = blk(host, `<h2>${title}</h2><div class="mq"></div>`);
+  runExercises(d.querySelector(".mq"), list, "mini");
+}
+
+/* ============ TAPPE (3 giorni, 2 tappe al giorno) ============ */
+const DAYS = [
+  { name: "Lunedì", what: "Grandezze ed equivalenze" },
+  { name: "Martedì", what: "Il tempo" },
+  { name: "Mercoledì", what: "Problemi e ripasso" }
+];
+const MODS = [
+{
+  id: "grandezza", n: 1, day: 0, min: 5, title: "Grandezza e misura", kinds: ["lun"],
+  sub: "Che cos'è una grandezza. Perché la misura cambia.",
+  phases: ["capisco", "allena"],
+  capisco(host){
+    blk(host, `<h2>Che cos'è una grandezza</h2>
+      <p class="def say-scope">Si dice <b>grandezza</b> ogni caratteristica di un oggetto che si può <b>misurare</b>. ${SAY}</p>
+      <p class="tip">La lunghezza di un banco si misura: è una grandezza. Il colore no.</p>`);
+    segmentWidget(host);
+  },
+  allena: [
+    X(C("Completa: si dice grandezza ogni caratteristica di un oggetto che si può…", ["vedere", "misurare", "disegnare"], 1, ["Pensa al righello e alla bilancia: a che cosa servono?"])),
+    X(C("Misuro un banco: 60 cm. Poi lo misuro in dm: 6 dm. Che cosa è cambiato?", ["Il banco è diventato più corto", "Il numero, perché ho cambiato unità di misura", "Niente: una delle due misure è sbagliata"], 1, ["Il banco è sempre lo stesso. Che cosa hai cambiato tu?"])),
+    X(C("Se uso un'unità di misura più piccola, il numero della misura diventa…", ["più grande", "più piccolo", "uguale"], 0, ["Ricorda il segmento: in cm era 12, in mm era 120."]))
+  ]
+},
+{
+  id: "equivalenze", n: 2, day: 0, min: 15, title: "Le equivalenze", kinds: ["lun", "mas", "cap"],
+  sub: "La scala × 10 e : 10. Capacità e volume.",
+  phases: ["capisco", "esempio", "allena"],
+  capisco(host){
+    blk(host, `<h2>La regola della scala</h2>
+      <div class="say-scope"><ul><li><b>→ Verso destra</b>: unità più piccola, numero più grande. <b>× 10</b> per ogni gradino.</li>
+      <li><b>← Verso sinistra</b>: unità più grande, numero più piccolo. <b>: 10</b> per ogni gradino.</li></ul>${SAY}</div>`);
+    eqWidget(host);
+    blk(host, `<h2>Capacità e volume</h2>
+      <div class="facts"><div>1 ℓ = 1 dm³</div><div>1 ml = 1 cm³</div></div>
+      <p class="tip">Se trovi cm³, pensa ai ml. Se trovi dm³, pensa ai litri.</p>`);
+  },
+  esempio: [
+    { title: "2,7 kg = ? g", steps: [
+      { t: "Scrivo 2,7 nella tabella. Il 2 va sotto <b>kg</b>.", v: tab("mas", "2,7", 0) },
+      { t: "Da kg a g: kg → hg → dag → g. 3 gradini verso destra: <b>× 1000</b>." },
+      { t: "La virgola va dopo i g. Le caselle vuote diventano 0: <b>2,7 kg = 2700 g</b>.", v: tab("mas", "2,7", 0, 3) }
+    ]},
+    { title: "450 cm = ? m", steps: [
+      { t: "Scrivo 450. Lo 0 delle unità va sotto <b>cm</b>.", v: tab("lun", "450", 5) },
+      { t: "Da cm a m: cm → dm → m. 2 gradini verso sinistra: <b>: 100</b>." },
+      { t: "La virgola va dopo i m. Lo 0 finale non serve: <b>450 cm = 4,5 m</b>.", v: tab("lun", "450", 5, 3) }
+    ]}
+  ],
+  allena: [
+    X(N("6,4 m =", "cm", 640, ["Da m a cm: m → dm → cm. Quanti gradini? In che direzione?", "2 gradini verso destra: × 100." + tab("lun", "6,4", 3)], tab("lun", "6,4", 3, 5) + "<p>6,4 m = 640 cm</p>")),
+    X(N("3200 g =", "kg", 3.2, ["Da g a kg vai verso sinistra: g → dag → hg → kg.", "3 gradini verso sinistra: : 1000." + tab("mas", "3200", 3)], tab("mas", "3200", 3, 0) + "<p>3200 g = 3,2 kg</p>")),
+    X(N("4 hg =", "g", 400, ["hg → dag → g: 2 gradini verso destra.", "× 100."], tab("mas", "4", 1, 3) + "<p>4 hg = 400 g</p>")),
+    X(N("2,5 ℓ =", "cm³", 2500, ["cm³ fa coppia con ml: 1 ml = 1 cm³.", "Trasforma in ml: ℓ → dl → cl → ml, × 1000."], tab("cap", "2,5", 3, 6) + "<p>2,5 ℓ = 2500 ml = 2500 cm³</p>")),
+    X(N("85 cm =", "m", 0.85, ["Da cm a m: 2 gradini verso sinistra, : 100."], tab("lun", "85", 5, 3) + "<p>85 cm = 0,85 m</p>"))
+  ]
+},
+{
+  id: "tempo", n: 3, day: 1, min: 15, title: "Il tempo conta a 60", kinds: ["tem"],
+  sub: "Ore, minuti, secondi. Forma normale e prestito.",
+  phases: ["capisco", "esempio", "allena"],
+  capisco(host){
+    blk(host, `<h2>Il tempo non va a 10</h2>
+      <div class="facts"><div>1 h = 60 min</div><div>1 min = 60 s</div><div>1 d = 24 h</div></div>
+      <p class="say-scope">Per questo <b>1 h non è 100 min</b>. Un'ora e mezza è 1 h 30 min, non 1,30 h. ${SAY}</p>`);
+    counterWidget(host);
+    normWidget(host);
+  },
+  esempio: [
+    { title: "5 h 48 min 35 s + 2 h 27 min 40 s", steps: [
+      { t: "Sommo colonna per colonna.", v: tT([["", 5, 48, 35], ["+", 2, 27, 40], ["=", 7, 75, 75]]) },
+      { t: "75 s = 1 min 15 s. Scrivo 15 s e porto 1 min.", v: tT([["", 7, 76, 15]], undefined, 0) },
+      { t: "76 min = 1 h 16 min. Risultato: <b>8 h 16 min 15 s</b>.", v: tT([["", 8, 16, 15]], undefined, 0) }
+    ]},
+    { title: "30 h − 12 h 45 min", steps: [
+      { t: "0 min − 45 min non si può. Prendo in prestito 1 h = 60 min: 30 h 0 min diventa 29 h 60 min.", v: tT([["", 29, 60], ["−", 12, 45]], ["h", "min"], 0) },
+      { t: "29 − 12 = 17 h. 60 − 45 = 15 min. Risultato: <b>17 h 15 min</b>.", v: tT([["", 29, 60], ["−", 12, 45], ["=", 17, 15]], ["h", "min"]) }
+    ]},
+    { title: "4 h 12 min 25 s × 3", steps: [
+      { t: "Moltiplico ogni colonna per 3.", v: tT([["", 4, 12, 25], ["× 3", "", "", ""], ["=", 12, 36, 75]]) },
+      { t: "75 s = 1 min 15 s. Risultato: <b>12 h 37 min 15 s</b>.", v: tT([["", 12, 37, 15]], undefined, 0) }
+    ]}
+  ],
+  allena: [
+    X(N("1 h 15 min =", "min", 75, ["Trasforma 1 h in minuti.", "1 h = 60 min. Poi aggiungi 15."], "60 + 15 = 75 min", { 115: "Attenzione: 1 h = 60 min, non 100." })),
+    X(C("90 min sono…", ["1 h 30 min", "1 h 90 min", "0,90 h"], 0, ["Togli un'ora: 90 − 60 = ?"])),
+    X(T("1 h 50 min 40 s + 2 h 25 min 35 s =", ["h", "min", "s"], [4, 16, 15], ["Somma le colonne: 3 h 75 min 75 s. Ora riduci in forma normale.", "75 s = 1 min 15 s. Poi 76 min = 1 h 16 min."], "3 h 75 min 75 s → 3 h 76 min 15 s → 4 h 16 min 15 s")),
+    X(T("15 h − 7 h 40 min =", ["h", "min"], [7, 20], ["Prestito: 15 h 0 min = 14 h 60 min."], "14 h 60 min − 7 h 40 min = 7 h 20 min", { "8 40": "Hai fatto 40 − 0? Serve il prestito: 15 h 0 min = 14 h 60 min." })),
+    X(T("3 h 15 min 25 s × 4 =", ["h", "min", "s"], [13, 1, 40], ["Moltiplica ogni colonna: 12 h 60 min 100 s. Ora riduci.", "100 s = 1 min 40 s. Poi 61 min = 1 h 1 min."], "12 h 60 min 100 s → 12 h 61 min 40 s → 13 h 1 min 40 s"))
+  ]
+},
+{
+  id: "tempo-trascorso", n: 4, day: 1, min: 5, title: "Quanto tempo passa", kinds: ["tem"],
+  sub: "Da un orario all'altro, con i salti.",
+  phases: ["capisco", "allena"],
+  capisco(host){
+    blk(host, `<h2>Il metodo dei salti</h2>
+      <div class="say-scope"><ol><li>Salto fino all'<b>ora piena</b>.</li><li>Salto le <b>ore intere</b>.</li><li>Salto i <b>minuti che restano</b>.</li><li><b>Sommo</b> i salti.</li></ol>${SAY}</div>`);
+    timelineWidget(host);
+  },
+  allena: [
+    P("Quanto tempo passa dalle 15:40 alle 17:15?", T("Tempo trascorso:", ["h", "min"], [1, 35], ["Primo salto: dalle 15:40 alle 16:00. Quanti minuti?", "20 min + 1 h + 15 min."], tlHTML(940, 1035))),
+    P("Quanto tempo passa dalle 7:30 alle 8:55?", T("Tempo trascorso:", ["h", "min"], [1, 25], ["Salti: 7:30 → 8:00 → 8:55.", "30 min + 55 min = 85 min. Quanto fa in ore e minuti?"], tlHTML(450, 535))),
+    P("Quanto tempo passa dalle 16:45 alle 19:20?", T("Tempo trascorso:", ["h", "min"], [2, 35], ["Salti: 16:45 → 17:00 → 19:00 → 19:20."], tlHTML(1005, 1160)))
+  ]
+},
+{
+  id: "problemi", n: 5, day: 2, min: 15, title: "Quanto manca e problemi", kinds: ["lun", "mas", "cap"],
+  sub: "Prima unità uguali, poi il calcolo.",
+  phases: ["capisco", "esempio", "allena"],
+  capisco(host){
+    blk(host, `<h2>Quanto manca a 1?</h2>
+      <div class="say-scope"><ol><li>Trasformo 1 km o 1 ℓ nella <b>stessa unità</b> del numero.</li><li>Faccio <b>intero − quello che ho</b>.</li></ol>${SAY}</div>
+      <p class="tip">Ricorda: ½ kg = 500 g.</p>`);
+    mancaWidget(host);
+    blk(host, `<h2>Nei problemi</h2>
+      <div class="say-scope"><ol><li>Se le unità sono diverse, le <b>rendo uguali</b>.</li><li>Scelgo l'operazione.</li><li>Scrivo la risposta <b>con l'unità</b>.</li></ol>${SAY}</div>
+      <table class="ops"><tr><td>:</td><td>«Quanti bicchieri?» «Quanti passi?» Quante volte ci sta.</td></tr>
+      <tr><td>+</td><td>«Quanto in tutto?» «Quanto pesa ora?»</td></tr>
+      <tr><td>−</td><td>«Quanto resta?» «Quanto manca?»</td></tr></table>`);
+  },
+  esempio: [
+    { title: "Bottiglia e bicchieri", steps: [
+      { t: "Una bottiglia contiene <b>1,5 ℓ</b>. Quanti bicchieri da <b>250 ml</b> riempio?" },
+      { t: "Unità diverse. Porto tutto in ml: 1,5 ℓ = <b>1500 ml</b>." },
+      { t: "«Quanti bicchieri» = quante volte ci sta: <b>divisione</b>. 1500 : 250 = 6." },
+      { t: "Risposta: <b>6 bicchieri</b>." }
+    ]}
+  ],
+  allena: [
+    P("Quanto manca a 1 km?", N("Ho 450 m. Mancano", "m", 550, ["1 km = 1000 m.", "1000 − 450 = ?"], "1000 − 450 = 550 m")),
+    P("Quanto manca a 1 ℓ?", N("Ho 6 dl. Mancano", "dl", 4, ["1 ℓ = 10 dl."], "10 − 6 = 4 dl", { 994: "Attenzione: 6 è in dl. Quanti dl ci sono in 1 ℓ?" })),
+    X(N("½ kg − 230 g =", "g", 270, ["½ kg = 500 g."], "500 − 230 = 270 g")),
+    P("Una brocca contiene 2 ℓ d'acqua. Quanti bicchieri da 200 ml posso riempire?",
+      N("Unità uguali: 2 ℓ =", "ml", 2000, ["1 ℓ = 1000 ml."]),
+      N("2000 : 200 =", "bicchieri", 10, ["Togli due zeri a tutti e due: 20 : 2."], "2000 : 200 = 10 bicchieri")),
+    P("Lo zaino pesa 4,8 kg. Aggiungo una borraccia da 750 g. Quanto pesa ora lo zaino?",
+      N("Unità uguali: 750 g =", "kg", 0.75, ["Da g a kg: : 1000."]),
+      N("4,8 + 0,75 =", "kg", 5.55, ["Virgole in colonna: 4,80 + 0,75."], "4,80 + 0,75 = 5,55 kg"))
+  ]
+},
+{
+  id: "ripasso", n: 6, day: 2, min: 5, title: "Ripasso lampo", kinds: ["lun", "mas", "cap", "tem"],
+  sub: "Sei esercizi misti. Poi basta: sei pronto.",
+  phases: ["capisco", "allena"],
+  capisco(host){
+    blk(host, `<h2>Domani, con la scheda di aiuto</h2>
+      <p class="say-scope">Nella scheda trovi: <b>le scale</b>, <b>capacità e volume</b>, <b>il tempo</b>. ${SAY}</p>
+      <p class="say-scope">Non trovi: la definizione di grandezza, la forma normale e il prestito, i salti tra due orari, il metodo dei problemi. Queste cose ora le sai. ${SAY}</p>`);
+  },
+  allena: () => {
+    const pick = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
+    const get = id => MODS.find(m => m.id === id).allena;
+    return [...pick(get("equivalenze"), 2), ...pick(get("tempo"), 2), ...pick(get("tempo-trascorso"), 1), ...pick(get("problemi"), 1)].sort(() => Math.random() - 0.5);
+  }
+}
+];
+
+/* ============ VISTE ============ */
+const PH = { capisco: "Capisco", esempio: "Esempio", allena: "Mi alleno" };
+const NEXT_LABEL = { esempio: "Ho capito: vado all'esempio", allena: "Ho capito: mi alleno" };
+const app = document.getElementById("app");
+let curPhase = null, curMod = null;
+
+function toolsBar(left){
+  return `<div class="tools">${left}<button type="button" class="tbtn size" aria-pressed="${document.documentElement.classList.contains("big")}" aria-label="Cambia grandezza del testo">${document.documentElement.classList.contains("big") ? "A−" : "A+"}</button></div>`;
+}
+function bindTools(){
+  const b = app.querySelector(".size"); if (!b) return;
+  b.onclick = () => {
+    const on = document.documentElement.classList.toggle("big");
+    store.big = on; save(); b.textContent = on ? "A−" : "A+"; b.setAttribute("aria-pressed", on);
+  };
+}
+const modDone = m => m.phases.every(p => isDone(m.id, p));
+
+function renderHome(){
+  curMod = null;
+  app.innerHTML = `${toolsBar(`<p class="kick">Prof. Flavio · Geometria</p>`)}
+  <header class="mast"><h1>Palestra delle misure</h1>
+  <p class="lead">Tre giorni, due tappe al giorno, circa 20 minuti. Fai solo le tappe del giorno, poi basta.</p></header>
+  ${DAYS.map((d, di) => { const ms = MODS.filter(m => m.day === di); const all = ms.every(modDone);
+    return `<section class="day"><div class="dayhead"><h2>${d.name}</h2><span class="dayinfo">${all ? `<b class="okmark">✓ fatto</b>` : d.what}</span></div>
+    <ol class="mods">${ms.map(m => `<li><button type="button" class="mod${modDone(m) ? " isdone" : ""}" data-id="${m.id}"><span class="mn">${modDone(m) ? "✓" : m.n}</span><span class="mt"><span class="mtt">${m.title}</span><span class="ms">${m.kinds.map(k => `<b class="sw k-${k}"></b>`).join("")}${m.sub} · circa ${m.min} minuti</span></span><span class="mp" aria-label="${m.phases.filter(p => isDone(m.id, p)).length} parti su ${m.phases.length} fatte">${m.phases.map(p => `<i class="${isDone(m.id, p) ? "on" : ""}"></i>`).join("")}</span></button></li>`).join("")}</ol></section>`; }).join("")}`;
+  app.querySelectorAll(".mod").forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
+  app.querySelectorAll(".mods").forEach(colorUnits);
+  bindTools();
+}
+
+function renderModule(m){
+  if (curMod !== m.id){ curMod = m.id; curPhase = m.phases[0]; }
+  const phs = m.phases;
+  app.innerHTML = `${toolsBar(`<button type="button" class="back">← Tutte le tappe</button>`)}
+  <header class="mhead"><p class="kick">${DAYS[m.day].name} · tappa ${m.n} di ${MODS.length}</p><h1>${m.title}</h1></header>
+  ${phs.length > 1 ? `<div class="phases" style="--n:${phs.length}" role="tablist">${phs.map((p, i) => `<button type="button" role="tab" class="ph ${p === curPhase ? "cur" : ""} ${isDone(m.id, p) ? "done" : ""}" data-ph="${p}" aria-selected="${p === curPhase}"><span class="pn">${isDone(m.id, p) ? "✓" : i + 1}</span>${PH[p]}</button>`).join("")}</div>` : ""}
+  <section id="phase" class="phase"></section>`;
+  bindTools();
+  app.querySelector(".back").onclick = () => { location.hash = ""; };
+  app.querySelectorAll(".ph").forEach(b => b.onclick = () => { curPhase = b.dataset.ph; renderModule(m); });
+  colorUnits(app.querySelector(".mhead"));
+  const host = app.querySelector("#phase");
+  const idx = phs.indexOf(curPhase), nextP = phs[idx + 1];
+  const goNext = () => { markDone(m.id, curPhase); if (nextP){ curPhase = nextP; renderModule(m); window.scrollTo(0, 0); } else { location.hash = ""; } };
+  if (curPhase === "capisco"){
+    m.capisco(host);
+    const a = document.createElement("div"); a.className = "actions end";
+    a.innerHTML = `<button type="button" class="btn">${nextP ? NEXT_LABEL[nextP] : "Torna alle tappe"}</button>`;
+    a.querySelector("button").onclick = goNext; host.appendChild(a);
+  } else if (curPhase === "esempio"){
+    worked(host, m.esempio, nextP ? NEXT_LABEL[nextP] : "Torna alle tappe", goNext);
+  } else {
+    runExercises(host, m.allena, "aiuto", {
+      nextLabel: "Torna alle tappe",
+      onDone: () => markDone(m.id, curPhase),
+      onNext: goNext
+    });
+  }
+}
+
+function route(){
+  const id = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const m = MODS.find(x => x.id === id);
+  if (m) renderModule(m); else renderHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
